@@ -10,6 +10,14 @@
 
 #define y 93
 
+/* 三个按钮从对话框右边缘向左排列：两个主页按钮要放下完整文案，
+   所以宽度单独给出，OK 保持默认宽度 */
+#define homePageWidth1 120
+#define homePageWidth2 84
+#define bxHomePage2 (xs - m - homePageWidth2)
+#define bxHomePage1 (bxHomePage2 - m - homePageWidth1)
+#define bxOK (bxHomePage1 - m - bxs)
+
 IDI_LOGO ICON "../../UI/FileManager/7zipLogo.ico"
 
 #ifndef SS_REALSIZEIMAGE
@@ -19,9 +27,9 @@ IDI_LOGO ICON "../../UI/FileManager/7zipLogo.ico"
 IDD_ABOUT DIALOG 0, 0, xs, ys  MY_MODAL_DIALOG_STYLE  MY_FONT
 CAPTION "About 7-Zip"
 {
-  DEFPUSHBUTTON  "OK", IDOK, bx3-10, by, bxs, bys
-  PUSHBUTTON  "www.7-zip.org", IDB_ABOUT_HOMEPAGE, bx2-10, by, bxs, bys
-  PUSHBUTTON  "7-Zip ZS Homepage", IDB_ABOUT_HOMEPAGE2, bx1-10, by, bxs+10, bys
+  DEFPUSHBUTTON  "OK", IDOK, bxOK, by, bxs, bys
+  PUSHBUTTON  "7-Zip Crypto Recovery Volume", IDB_ABOUT_HOMEPAGE, bxHomePage1, by, homePageWidth1, bys
+  PUSHBUTTON  "7-Zip ZS Homepage", IDB_ABOUT_HOMEPAGE2, bxHomePage2, by, homePageWidth2, bys
   ICON   IDI_LOGO, -1, m, m, 32, 32, SS_REALSIZEIMAGE
   LTEXT  "", IDT_ABOUT_VERSION, m, 54, xc, 8
   LTEXT  "", IDT_ABOUT_DATE, m, 67, xc, 8
