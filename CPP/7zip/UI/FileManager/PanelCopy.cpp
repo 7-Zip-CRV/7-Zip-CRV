@@ -183,7 +183,8 @@ HRESULT CPanel::CopyTo(CCopyToOptions &options,
     const CRecordVector<UInt32> &indices,
     UStringVector *messages,
     bool &usePassword, UString &password,
-    const UStringVector *filePaths)
+    const UStringVector *filePaths,
+    UString *keyFileSpec)
 {
   if (options.NeedRegistryZone && !options.testMode)
   {
@@ -313,7 +314,19 @@ HRESULT CPanel::CopyTo(CCopyToOptions &options,
 
   extracter.ExtractCallbackSpec->PasswordIsDefined = usePassword;
   extracter.ExtractCallbackSpec->Password = password;
-  
+
+  {
+    // the key file of the archive we are extracting from, or the caller's one
+    const UString *spec = keyFileSpec;
+    if (!spec && !_parentFolders.IsEmpty())
+      spec = &_parentFolders.Back().KeyFileSpec;
+    if (spec && !spec->IsEmpty())
+    {
+      extracter.ExtractCallbackSpec->KeyFileState.Spec = *spec;
+      extracter.ExtractCallbackSpec->KeyFileState.Limit100MiB = true;
+    }
+  }
+
   RINOK(extracter.Create(title, GetParent()))
   
 
@@ -327,6 +340,8 @@ HRESULT CPanel::CopyTo(CCopyToOptions &options,
   {
     usePassword = extracter.ExtractCallbackSpec->PasswordIsDefined;
     password = extracter.ExtractCallbackSpec->Password;
+    if (keyFileSpec)
+      *keyFileSpec = extracter.ExtractCallbackSpec->KeyFileState.Spec;
   }
 
   extracter.ShowFinalResults(_window);
@@ -408,6 +423,8 @@ HRESULT CPanel::CopyFrom(bool moveMode, const UString &folderPrefix, const UStri
       const CFolderLink &fl = _parentFolders.Back();
       updater.UpdateCallbackSpec->PasswordIsDefined = fl.UsePassword;
       updater.UpdateCallbackSpec->Password = fl.Password;
+      updater.UpdateCallbackSpec->KeyFileState.Spec = fl.KeyFileSpec;
+      updater.UpdateCallbackSpec->KeyFileState.Limit100MiB = true;
     }
   }
 
@@ -433,6 +450,15 @@ HRESULT CPanel::CopyFrom(bool moveMode, const UString &folderPrefix, const UStri
     *messages = updater.ProgressDialog.Sync.Messages;
 
   res = updater.Result;
+
+  if (res == S_OK && !_parentFolders.IsEmpty())
+  {
+    CFolderLink &fl = _parentFolders.Back();
+    fl.UsePassword = updater.UpdateCallbackSpec->PasswordIsDefined;
+    fl.Password = updater.UpdateCallbackSpec->Password;
+    fl.KeyFileSpec = updater.UpdateCallbackSpec->KeyFileState.Spec;
+  }
+
   }
 
   if (res == E_NOINTERFACE)

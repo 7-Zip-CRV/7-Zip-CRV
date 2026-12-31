@@ -42,6 +42,7 @@ class CExtractDialog: public NWindows::NControl::CModalDialog
   #ifndef Z7_SFX
   NWindows::NControl::CEdit _pathName;
   NWindows::NControl::CEdit _passwordControl;
+  NWindows::NControl::CEdit _keyFileControl;
   NWindows::NControl::CComboBox _pathMode;
   NWindows::NControl::CComboBox _overwriteMode;
   #endif
@@ -49,6 +50,7 @@ class CExtractDialog: public NWindows::NControl::CModalDialog
   #ifndef Z7_SFX
   // int GetFilesMode() const;
   void UpdatePasswordControl();
+  void UpdateKeyFileControl();
   #endif
   
   void OnButtonSetPath();
@@ -78,6 +80,7 @@ public:
 
   #ifndef Z7_SFX
   UString Password;
+  UString KeyFileSpec;
   #endif
   bool PathMode_Force;
   bool OverwriteMode_Force;

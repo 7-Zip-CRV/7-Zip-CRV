@@ -683,7 +683,9 @@ HRESULT CExtractCallbackImp::SetPassword(const UString &password)
 Z7_COM7F_IMF(CExtractCallbackImp::CryptoGetTextPassword(BSTR *password))
 {
   PasswordWasAsked = true;
-  if (!PasswordIsDefined)
+  // a key file makes the password optional, so skip the dialog when no
+  // password is defined yet.
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     CPasswordDialog dialog;
     #ifndef Z7_SFX
@@ -699,6 +701,12 @@ Z7_COM7F_IMF(CExtractCallbackImp::CryptoGetTextPassword(BSTR *password))
     if (dialog.ShowPassword != showPassword)
       NExtract::Save_ShowPassword(dialog.ShowPassword);
     #endif
+    KeyFileState = dialog.KeyFile;
+  }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    return KeyFileState.ApplyBstr(Password, defined, password);
   }
   return StringToBstr(Password, password);
 }

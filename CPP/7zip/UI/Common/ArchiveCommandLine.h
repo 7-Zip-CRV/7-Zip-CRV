@@ -89,6 +89,8 @@ struct CArcCmdLineOptions
   #ifndef Z7_NO_CRYPTO
   bool PasswordEnabled;
   UString Password;
+  bool KeyFileLimit100MiB;      // false for -kf! (read the whole key file)
+  UString KeyFileSpec;          // empty = key file is disabled
   #endif
 
   UStringVector HashMethods;
@@ -149,6 +151,9 @@ struct CArcCmdLineOptions
 
       LogLevel(0)
   {
+    #ifndef Z7_NO_CRYPTO
+    KeyFileLimit100MiB = true;
+    #endif
     ListPathSeparatorSlash.Val =
 #ifdef _WIN32
         false;

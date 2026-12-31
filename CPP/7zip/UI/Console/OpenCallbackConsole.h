@@ -7,6 +7,8 @@
 
 #include "../Common/ArchiveOpenCallback.h"
 
+#include "../Common/KeyFile.h"
+
 #include "PercentPrinter.h"
 
 class COpenCallbackConsole: public IOpenCallbackUI
@@ -67,6 +69,7 @@ public:
   bool PasswordIsDefined;
   // bool PasswordWasAsked;
   UString Password;
+  CKeyFileState KeyFileState;
   #endif
 };
 

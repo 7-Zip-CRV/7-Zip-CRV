@@ -5,6 +5,10 @@
 
 #include "../Common/ArchiveOpenCallback.h"
 
+#ifndef Z7_NO_CRYPTO
+#include "../Common/KeyFile.h"
+#endif
+
 #ifdef Z7_SFX
 #include "ProgressDialog.h"
 #else
@@ -27,6 +31,9 @@ public:
   bool PasswordIsDefined;
   bool PasswordWasAsked;
   UString Password;
+  #ifndef Z7_NO_CRYPTO
+  CKeyFileState KeyFileState;
+  #endif
   HWND ParentWindow;
   CProgressDialog ProgressDialog;
 

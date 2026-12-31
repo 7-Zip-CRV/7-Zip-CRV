@@ -52,11 +52,18 @@ HRESULT CUpdateCallbackGUI2::SetOperation_Base(UInt32 notifyOp, const wchar_t *n
 HRESULT CUpdateCallbackGUI2::ShowAskPasswordDialog()
 {
   CPasswordDialog dialog;
+  #ifndef Z7_NO_CRYPTO
+  // keep the key file that was set earlier (for example from the command line)
+  dialog.KeyFile = KeyFileState;
+  #endif
   ProgressDialog->WaitCreating();
   if (dialog.Create(*ProgressDialog) != IDOK)
     return E_ABORT;
   Password = dialog.Password;
   PasswordIsDefined = true;
+  #ifndef Z7_NO_CRYPTO
+  KeyFileState = dialog.KeyFile;
+  #endif
   return S_OK;
 }
 

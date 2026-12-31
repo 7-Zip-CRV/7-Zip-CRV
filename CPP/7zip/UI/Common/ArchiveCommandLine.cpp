@@ -211,6 +211,7 @@ enum Enum
 
   #ifndef Z7_NO_CRYPTO
   , kPassword
+  , kKeyFile
   #endif
 };
 
@@ -363,6 +364,7 @@ static const CSwitchForm kSwitchForms[] =
 
   #ifndef Z7_NO_CRYPTO
   , { "p", SWFRM_STRING }
+  , { "kf", SWFRM_STRING }
   #endif
 };
 
@@ -1570,6 +1572,24 @@ void CArcCmdLineParser::Parse2(CArcCmdLineOptions &options)
   options.PasswordEnabled = parser[NKey::kPassword].ThereIs;
   if (options.PasswordEnabled)
     options.Password = parser[NKey::kPassword].PostStrings[0];
+
+  if (parser[NKey::kKeyFile].ThereIs)
+  {
+    const UString &s = parser[NKey::kKeyFile].PostStrings[0];
+    // "-kf!<path>" reads the whole key file (no 100 MiB limit)
+    if (!s.IsEmpty() && s[0] == '!')
+    {
+      options.KeyFileLimit100MiB = false;
+      options.KeyFileSpec = s.Ptr(1);
+    }
+    else
+    {
+      options.KeyFileLimit100MiB = true;
+      options.KeyFileSpec = s;
+    }
+    if (options.KeyFileSpec.IsEmpty())
+      throw CArcCmdLineException("Empty key file path");
+  }
   #endif
 
   options.ShowDialog = parser[NKey::kShowDialog].ThereIs;
@@ -1780,7 +1800,7 @@ void CArcCmdLineParser::Parse2(CArcCmdLineOptions &options)
     CUpdateOptions &updateOptions = options.UpdateOptions;
 
     SetAddCommandOptions(options.Command.CommandType, parser, updateOptions);
-    
+
     updateOptions.MethodMode.Properties = options.Properties;
 
     if (parser[NKey::kPreserveATime].ThereIs)

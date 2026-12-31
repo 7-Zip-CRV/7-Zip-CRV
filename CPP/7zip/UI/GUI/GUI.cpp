@@ -260,6 +260,8 @@ static int Main2()
     #ifndef Z7_NO_CRYPTO
     ecs->PasswordIsDefined = options.PasswordEnabled;
     ecs->Password = options.Password;
+    ecs->KeyFileState.Spec = options.KeyFileSpec;
+    ecs->KeyFileState.Limit100MiB = options.KeyFileLimit100MiB;
     #endif
 
     ecs->Init();
@@ -347,6 +349,8 @@ static int Main2()
     callback.PasswordIsDefined = passwordIsDefined;
     callback.AskPassword = options.PasswordEnabled && options.Password.IsEmpty();
     callback.Password = options.Password;
+    callback.KeyFileState.Spec = options.KeyFileSpec;
+    callback.KeyFileState.Limit100MiB = options.KeyFileLimit100MiB;
     #endif
 
     // callback.StdOutMode = options.UpdateOptions.StdOutMode;

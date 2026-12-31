@@ -179,6 +179,7 @@ Please don’t open a new issue. Instead, contact the antivirus vendor and ask t
 - several history settings aren't stored by default, look [here](https://sourceforge.net/p/sevenzip/discussion/45797/thread/dc2ac53d/?limit=25) for some info about that, you can restore original 7-Zip behavior via `tools->options->settings`
 - these hashes can be calculated: CRC32, CRC64, MD2, MD4, MD5, SHA1, SHA256, SHA384, SHA512, SHA3-256, SHA3-384, SHA3-512, XXH32, XXH64, BLAKE2sp, BLAKE3 (lowercase or uppercase)
 - Support for encryption with header encryption (`-mhe=on`), as well as multiple newly added encryption modes: XChaCha20, XChaCha20-Poly1305, AES+XChaCha20-Poly1305, AES+XChaCha20+Ascon, and XChaCha20+AES+AEGIS.
+- Support for file keys (keyfiles), compatible with PeaZip. The SHA-256 digest of the key file is prepended to the password, works for 7z and zip and also for SFX archives.
 
 ```bash
 7z a archiv.7z -m0=zstd -mx0   Zstandard Fastest Mode, without BCJ preprocessor
@@ -233,6 +234,12 @@ Please don’t open a new issue. Instead, contact the antivirus vendor and ask t
 7z a archive.7z -ppassword -mhe=on -mem=xaa
 7z a archive.7z -ppassword -mhe=on -mem=xchacha20aesaegis
 7z a archive.7z -ppassword -mhe=on -mem=xchacha20+aes+aegis
+
+# file key (keyfile), compatible with PeaZip
+# final password = Base64(SHA-256(keyfile)) + password
+7z a archive.7z -ppassword -mhe=on -kfkeyfile.bin           key file, first 100 MiB are hashed
+7z a archive.7z -ppassword -mhe=on -kf!keyfile.bin          key file, whole file is hashed
+7z x archive.7z -ppassword -kfkeyfile.bin                   use the same key file on extraction
 ```
 
 ![Explorer inegration](https://mcmilk.de/projects/7-Zip-zstd/Add-To-Archive.png "Add to Archive Dialog with ZSTD options")

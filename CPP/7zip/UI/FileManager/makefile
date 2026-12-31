@@ -74,6 +74,7 @@ UI_COMMON_OBJS = \
   $O\EnumDirItems.obj \
   $O\ExtractingFilePath.obj \
   $O\HashCalc2.obj \
+  $O\KeyFile.obj \
   $O\LoadCodecs.obj \
   $O\OpenArchive.obj \
   $O\PropIDUtils.obj \
@@ -107,6 +108,7 @@ C_OBJS = $(C_OBJS) \
   $O\CpuArch.obj \
   $O\Threads.obj \
 
+!include "../../Sha256.mak"
 !include "../../Sort.mak"
 !include "../../7zip.mak"
 

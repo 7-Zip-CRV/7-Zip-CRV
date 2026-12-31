@@ -23,6 +23,7 @@
 #include "../Explorer/MyMessages.h"
 
 #include "../Common/ZipRegistry.h"
+#include "../Common/KeyFile.h"
 
 #include "CompressDialog.h"
 
@@ -72,6 +73,8 @@ static const UInt32 kLangIDs[] =
   IDT_PASSWORD_ENTER,
   IDT_PASSWORD_REENTER,
   IDX_PASSWORD_SHOW,
+  IDX_COMPRESS_KEYFILE,
+  IDT_COMPRESS_KEYFILE,
 
   IDT_SPLIT_TO_VOLUMES,
   IDT_COMPRESS_PATH_MODE,
@@ -560,6 +563,8 @@ bool CCompressDialog::OnInit()
 
   _password1Control.Attach(GetItem(IDE_COMPRESS_PASSWORD1));
   _password2Control.Attach(GetItem(IDE_COMPRESS_PASSWORD2));
+  _keyFileControl.Attach(GetItem(IDE_COMPRESS_KEYFILE));
+  _keyFileControl.SetText(Info.KeyFile.Spec);
   _password1Control.SetText(Info.Password);
   _password2Control.SetText(Info.Password);
   _encryptionMethod.Attach(GetItem(IDC_COMPRESS_ENCRYPTION_METHOD));
@@ -597,8 +602,7 @@ bool CCompressDialog::OnInit()
   m_RegistryInfo.Load();
   CheckButton(IDX_PASSWORD_SHOW, m_RegistryInfo.ShowPassword);
   CheckButton(IDX_COMPRESS_ENCRYPT_FILE_NAMES, m_RegistryInfo.EncryptHeaders);
-  
-  UpdatePasswordControl();
+  CheckButton(IDX_COMPRESS_KEYFILE, !Info.KeyFile.Spec.IsEmpty());
 
   {
     const bool needSetMain = (Info.FormatIndex < 0);
@@ -679,8 +683,30 @@ void CCompressDialog::UpdatePasswordControl()
   _password2Control.GetText(password);
   _password2Control.SetText(password);
 
-  ShowItem_Bool(IDT_PASSWORD_REENTER, !showPassword);
-  _password2Control.Show_Bool(!showPassword);
+  // reenter and key file share one slot: reenter shows only when there is no
+  // key file and the password is hidden; key file shows when its box is checked.
+  const CFormatInfo &fi = g_Formats[GetStaticFormatIndex()];
+  const bool encrypt = fi.Encrypt_();
+  const bool useKeyFile = IsButtonCheckedBool(IDX_COMPRESS_KEYFILE) && encrypt;
+  if (useKeyFile)
+    _syncReenterFromKeyFile = true;
+  const bool showReenter = (!useKeyFile && !showPassword);
+  ShowItem_Bool(IDT_PASSWORD_REENTER, showReenter);
+  _password2Control.Show_Bool(showReenter);
+  if (showReenter && _syncReenterFromKeyFile)
+  {
+    // password 2 was hidden while the key file was on, so it may not match
+    // the current password; copy it again before showing the field.
+    UString password1;
+    _password1Control.GetText(password1);
+    _password2Control.SetText(password1);
+    _syncReenterFromKeyFile = false;
+  }
+  EnableItem(IDX_COMPRESS_KEYFILE, encrypt);
+  ShowItem_Bool(IDT_COMPRESS_KEYFILE, useKeyFile);
+  ShowItem_Bool(IDB_COMPRESS_KEYFILE, useKeyFile);
+  _keyFileControl.Show_Bool(useKeyFile);
+  EnableItem(IDB_COMPRESS_KEYFILE, useKeyFile);
 }
 
 bool CCompressDialog::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
@@ -697,11 +723,33 @@ bool CCompressDialog::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
       SetMethod(GetMethodID());
       OnButtonSFX();
       SetMemoryUsage();
+      UpdatePasswordControl();
       return true;
     }
     case IDX_PASSWORD_SHOW:
     {
       UpdatePasswordControl();
+      return true;
+    }
+    case IDX_COMPRESS_KEYFILE:
+    {
+      UpdatePasswordControl();
+      return true;
+    }
+    case IDB_COMPRESS_KEYFILE:
+    {
+      UString path;
+      _keyFileControl.GetText(path);
+      path.Trim();
+      CBrowseInfo bi;
+      CObjectVector<CBrowseFilterInfo> filters;
+      CBrowseFilterInfo &f = filters.AddNew();
+      f.Masks.Add(UString("*"));
+      f.Description = "*";
+      bi.hwndOwner = *this;
+      bi.FilePath = path;
+      if (bi.BrowseForFile(filters))
+        _keyFileControl.SetText(bi.FilePath);
       return true;
     }
     case IDB_COMPRESS_OPTIONS:
@@ -862,6 +910,7 @@ void CCompressDialog::FormatChanged(bool isChanged)
 
   SetEncryptionMethod();
   SetMemoryUsage();
+  UpdatePasswordControl();
 }
 
 
@@ -1166,6 +1215,8 @@ void SetErrorMessage_MemUsage(UString &s, UInt64 reqSize, UInt64 ramSize, UInt64
 
 void CCompressDialog::OnOK()
 {
+  const CFormatInfo &fi = g_Formats[GetStaticFormatIndex()];
+  const bool useKeyFile = IsButtonCheckedBool(IDX_COMPRESS_KEYFILE) && fi.Encrypt_();
   _password1Control.GetText(Info.Password);
   if (IsZipFormat())
   {
@@ -1177,20 +1228,39 @@ void CCompressDialog::OnOK()
     UString method = GetEncryptionMethodSpec();
     if (method.IsPrefixedBy_Ascii_NoCase("aes"))
     {
-      if (Info.Password.Len() > 99)
+      // the key file digest is prepended as Base64, so the AES password
+      // limit applies to the merged password.
+      const unsigned keyFileHashLen = ((kKeyFileDigestSize + 2) / 3) * 4;
+      const unsigned maxLen = 99;
+      if (Info.Password.Len() + (useKeyFile ? keyFileHashLen : 0) > maxLen)
       {
         ShowErrorMessageHwndRes(*this, IDS_PASSWORD_TOO_LONG);
         return;
       }
     }
   }
-  if (!IsShowPasswordChecked())
+  if (!useKeyFile && !IsShowPasswordChecked())
   {
     UString password2;
     _password2Control.GetText(password2);
     if (password2 != Info.Password)
     {
       ShowErrorMessageHwndRes(*this, IDS_PASSWORD_NOT_MATCH);
+      return;
+    }
+  }
+
+  Info.KeyFile.Spec.Empty();
+  Info.KeyFile.DigestValid = false;
+  if (useKeyFile)
+  {
+    _keyFileControl.GetText(Info.KeyFile.Spec);
+    Info.KeyFile.Spec.Trim();
+    // only check that the file is readable here; the digest is computed
+    // later by CKeyFileState::Apply() in the archive worker thread.
+    if (Info.KeyFile.Spec.IsEmpty() || !KeyFile_IsReadable(Info.KeyFile.Spec))
+    {
+      ShowErrorMessageHwndRes(*this, IDS_COMPRESS_KEYFILE_INVALID);
       return;
     }
   }

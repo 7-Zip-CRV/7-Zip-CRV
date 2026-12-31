@@ -84,11 +84,18 @@ HRESULT COpenCallbackConsole::Open_CryptoGetTextPassword(BSTR *password)
   *password = NULL;
   RINOK(CheckBreak2())
 
-  if (!PasswordIsDefined)
+  // a key file makes the password optional, so skip the console prompt
+  // when no password is defined yet.
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     ClosePercents();
     RINOK(GetPassword_HRESULT(_so, Password))
     PasswordIsDefined = true;
+  }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    return KeyFileState.ApplyBstr(Password, defined, password);
   }
   return StringToBstr(Password, password);
 }

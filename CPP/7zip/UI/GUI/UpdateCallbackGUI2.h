@@ -5,6 +5,10 @@
 
 #include "../FileManager/ProgressDialog2.h"
 
+#ifndef Z7_NO_CRYPTO
+#include "../Common/KeyFile.h"
+#endif
+
 class CUpdateCallbackGUI2
 {
 public:
@@ -21,6 +25,9 @@ public:
   bool PasswordWasAsked;
   UInt64 NumFiles;
   UString Password;
+#ifndef Z7_NO_CRYPTO
+  CKeyFileState KeyFileState;
+#endif
 protected:
   UStringVector _lang_Ops;
   UString _lang_Removing;

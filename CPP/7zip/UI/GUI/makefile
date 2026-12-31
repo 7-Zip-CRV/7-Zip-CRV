@@ -90,6 +90,7 @@ UI_COMMON_OBJS = \
   $O\Extract.obj \
   $O\ExtractingFilePath.obj \
   $O\HashCalc2.obj \
+  $O\KeyFile.obj \
   $O\LoadCodecs.obj \
   $O\OpenArchive.obj \
   $O\PropIDUtils.obj \
@@ -144,6 +145,7 @@ C_OBJS = \
   $O\Threads.obj \
 
 !include "../../Crc.mak"
+!include "../../Sha256.mak"
 !include "../../Sort.mak"
 
 !include "../../7zip.mak"

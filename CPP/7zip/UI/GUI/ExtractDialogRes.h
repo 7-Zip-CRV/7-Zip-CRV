@@ -9,6 +9,9 @@
 #define IDX_EXTRACT_OPEN_TRG_FLD     104
 
 #define IDE_EXTRACT_PASSWORD         120
+#define IDE_EXTRACT_KEYFILE          121
+#define IDB_EXTRACT_KEYFILE          122
+#define IDX_EXTRACT_KEYFILE          123
 
 #define IDE_EXTRACT_NAME             130
 #define IDX_EXTRACT_NAME_ENABLE      131
@@ -20,6 +23,7 @@
 
 #define IDX_EXTRACT_ELIM_DUP        3430
 #define IDX_EXTRACT_NT_SECUR        3431
+#define IDS_EXTRACT_KEYFILE_INVALID 3432
 // #define IDX_EXTRACT_ALT_STREAMS     3432
 
 #define IDX_PASSWORD_SHOW           3803

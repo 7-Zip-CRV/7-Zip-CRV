@@ -7,6 +7,8 @@
 
 #include "../Common/Update.h"
 
+#include "../Common/KeyFile.h"
+
 #include "PercentPrinter.h"
 
 struct CErrorPathCodes
@@ -122,6 +124,7 @@ public:
   bool PasswordIsDefined;
   bool AskPassword;
   UString Password;
+  CKeyFileState KeyFileState;
   #endif
 
   CUpdateCallbackConsole():

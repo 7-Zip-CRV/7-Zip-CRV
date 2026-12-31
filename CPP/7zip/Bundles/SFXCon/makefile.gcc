@@ -132,6 +132,7 @@ UI_COMMON_OBJS = \
   $O/DefaultName.o \
   $O/Extract.o \
   $O/ExtractingFilePath.o \
+  $O/KeyFile.o \
   $O/LoadCodecs.o \
   $O/OpenArchive.o \
   $O/PropIDUtils.o \

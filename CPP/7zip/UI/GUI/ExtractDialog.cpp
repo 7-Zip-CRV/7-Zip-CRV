@@ -18,6 +18,10 @@
 #include "../FileManager/LangUtils.h"
 #include "../FileManager/resourceGui.h"
 
+#include "../Common/KeyFile.h"
+
+#include "../Explorer/MyMessages.h"
+
 #include "ExtractDialog.h"
 #include "ExtractDialogRes.h"
 #include "ExtractRes.h"
@@ -82,7 +86,8 @@ static const UInt32 kLangIDs[] =
   IDX_EXTRACT_NT_SECUR,
   IDX_EXTRACT_ELIM_DUP,
   IDG_PASSWORD,
-  IDX_PASSWORD_SHOW
+  IDX_PASSWORD_SHOW,
+  IDX_EXTRACT_KEYFILE
 };
 #endif
 
@@ -158,6 +163,10 @@ bool CExtractDialog::OnInit()
   _passwordControl.Attach(GetItem(IDE_EXTRACT_PASSWORD));
   _passwordControl.SetText(Password);
   _passwordControl.SetPasswordChar(TEXT('*'));
+  _keyFileControl.Attach(GetItem(IDE_EXTRACT_KEYFILE));
+  _keyFileControl.SetText(KeyFileSpec);
+  CheckButton(IDX_EXTRACT_KEYFILE, !KeyFileSpec.IsEmpty());
+  UpdateKeyFileControl();
   _pathName.Attach(GetItem(IDE_EXTRACT_NAME));
   #endif
 
@@ -252,6 +261,13 @@ void CExtractDialog::UpdatePasswordControl()
   _passwordControl.GetText(password);
   _passwordControl.SetText(password);
 }
+
+void CExtractDialog::UpdateKeyFileControl()
+{
+  const bool useKeyFile = IsButtonCheckedBool(IDX_EXTRACT_KEYFILE);
+  ShowItem_Bool(IDE_EXTRACT_KEYFILE, useKeyFile);
+  ShowItem_Bool(IDB_EXTRACT_KEYFILE, useKeyFile);
+}
 #endif
 
 bool CExtractDialog::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
@@ -268,6 +284,27 @@ bool CExtractDialog::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
     case IDX_PASSWORD_SHOW:
     {
       UpdatePasswordControl();
+      return true;
+    }
+    case IDX_EXTRACT_KEYFILE:
+    {
+      UpdateKeyFileControl();
+      return true;
+    }
+    case IDB_EXTRACT_KEYFILE:
+    {
+      UString path;
+      _keyFileControl.GetText(path);
+      path.Trim();
+      CBrowseInfo bi;
+      CObjectVector<CBrowseFilterInfo> filters;
+      CBrowseFilterInfo &f = filters.AddNew();
+      f.Masks.Add(UString("*"));
+      f.Description = "*";
+      bi.hwndOwner = *this;
+      bi.FilePath = path;
+      if (bi.BrowseForFile(filters))
+        _keyFileControl.SetText(bi.FilePath);
       return true;
     }
     #endif
@@ -311,6 +348,20 @@ void CExtractDialog::OnOK()
   // _filesMode = (NExtractionDialog::NFilesMode::EEnum)GetFilesMode();
 
   _passwordControl.GetText(Password);
+
+  KeyFileSpec.Empty();
+  if (IsButtonCheckedBool(IDX_EXTRACT_KEYFILE))
+  {
+    // only check that the file is readable here; the digest is computed
+    // later by CKeyFileState::Apply() in the archive worker thread.
+    _keyFileControl.GetText(KeyFileSpec);
+    KeyFileSpec.Trim();
+    if (KeyFileSpec.IsEmpty() || !KeyFile_IsReadable(KeyFileSpec))
+    {
+      ShowErrorMessageHwndRes(*this, IDS_EXTRACT_KEYFILE_INVALID);
+      return;
+    }
+  }
 
   #endif
 

@@ -933,6 +933,8 @@ $O/ExtractingFilePath.o: ../../UI/Common/ExtractingFilePath.cpp
 	$(CXX) $(CXXFLAGS) $<
 $O/HashCalc.o: ../../UI/Common/HashCalc.cpp
 	$(CXX) $(CXXFLAGS) $<
+$O/KeyFile.o: ../../UI/Common/KeyFile.cpp
+	$(CXX) $(CXXFLAGS) $<
 $O/LoadCodecs.o: ../../UI/Common/LoadCodecs.cpp
 	$(CXX) $(CXXFLAGS) $<
 $O/OpenArchive.o: ../../UI/Common/OpenArchive.cpp

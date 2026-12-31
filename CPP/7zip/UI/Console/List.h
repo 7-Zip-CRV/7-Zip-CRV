@@ -32,6 +32,7 @@ HRESULT ListArchives(
     bool enableHeaders, bool techMode,
   #ifndef Z7_NO_CRYPTO
     bool &passwordEnabled, UString &password,
+    const UString &keyFileSpec, bool keyFileLimit100MiB,
   #endif
   #ifndef Z7_SFX
     const CObjectVector<CProperty> *props,

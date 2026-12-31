@@ -63,6 +63,7 @@ C_OBJS = $(C_OBJS) \
   $O\Threads.obj \
 
 !include "../../Crc.mak"
+!include "../../Sha256.mak"
 !include "../../Sort.mak"
 !include "Console.mak"
 

@@ -17,6 +17,7 @@
 
 #ifndef Z7_NO_CRYPTO
 #include "../../IPassword.h"
+#include "../Common/KeyFile.h"
 #endif
 
 #ifndef Z7_SFX
@@ -288,6 +289,7 @@ public:
 
 #ifndef Z7_NO_CRYPTO
   UString Password;
+  CKeyFileState KeyFileState;
 #endif
 
   UString _lang_Extracting;

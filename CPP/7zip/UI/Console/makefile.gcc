@@ -91,6 +91,7 @@ UI_COMMON_OBJS = \
   $O/Extract.o \
   $O/ExtractingFilePath.o \
   $O/HashCalc.o \
+  $O/KeyFile.o \
   $O/LoadCodecs.o \
   $O/OpenArchive.o \
   $O/PropIDUtils.o \
@@ -114,6 +115,7 @@ COMMON_OBJS = \
   $O/StdInStream.o \
   $O/StdOutStream.o \
   $O/MyString.o \
+  $O/Sha256Prepare.o \
   $O/StringConvert.o \
   $O/StringToInt.o \
   $O/UTFConvert.o \
@@ -163,6 +165,8 @@ AR_COMMON_OBJS = \
 C_OBJS = \
   $O/Alloc.o \
   $O/CpuArch.o \
+  $O/Sha256.o \
+  $O/Sha256Opt.o \
   $O/Sort.o \
   $O/7zCrc.o \
   $O/7zCrcOpt.o \

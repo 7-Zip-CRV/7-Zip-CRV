@@ -98,6 +98,13 @@ Z7_COM7F_IMF(CUpdateCallback100Imp::CryptoGetTextPassword2(Int32 *passwordIsDefi
 {
   *password = NULL;
   *passwordIsDefined = BoolToInt(PasswordIsDefined);
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    RINOK(KeyFileState.ApplyBstr(Password, defined, password))
+    *passwordIsDefined = BoolToInt(defined);
+    return S_OK;
+  }
   if (!PasswordIsDefined)
     return S_OK;
   return StringToBstr(Password, password);
@@ -139,9 +146,16 @@ Z7_COM7F_IMF(CUpdateCallback100Imp::Before_ArcReopen())
 Z7_COM7F_IMF(CUpdateCallback100Imp::CryptoGetTextPassword(BSTR *password))
 {
   *password = NULL;
-  if (!PasswordIsDefined)
+  // a key file makes the password optional, so skip the dialog when no
+  // password is defined yet.
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     RINOK(ShowAskPasswordDialog())
+  }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    return KeyFileState.ApplyBstr(Password, defined, password);
   }
   return StringToBstr(Password, password);
 }

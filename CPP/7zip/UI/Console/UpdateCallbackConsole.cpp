@@ -834,13 +834,20 @@ HRESULT CUpdateCallbackConsole::CryptoGetTextPassword2(Int32 *passwordIsDefined,
   
   #else
   
-  if (!PasswordIsDefined)
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     if (AskPassword)
     {
       RINOK(GetPassword_HRESULT(_so, Password))
       PasswordIsDefined = true;
     }
+  }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = PasswordIsDefined;
+    RINOK(KeyFileState.ApplyBstr(Password, defined, password))
+    *passwordIsDefined = BoolToInt(defined);
+    return S_OK;
   }
   *passwordIsDefined = BoolToInt(PasswordIsDefined);
   return StringToBstr(Password, password);
@@ -862,15 +869,22 @@ HRESULT CUpdateCallbackConsole::CryptoGetTextPassword(BSTR *password)
   
   #else
   
-  if (!PasswordIsDefined)
+  // a key file makes the password optional, so skip the console prompt
+  // when no password is defined yet.
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     {
       RINOK(GetPassword_HRESULT(_so, Password))
       PasswordIsDefined = true;
     }
   }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    return KeyFileState.ApplyBstr(Password, defined, password);
+  }
   return StringToBstr(Password, password);
-  
+
   #endif
   COM_TRY_END
 }

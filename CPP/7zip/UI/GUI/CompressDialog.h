@@ -10,6 +10,7 @@
 
 #include "../Common/LoadCodecs.h"
 #include "../Common/ZipRegistry.h"
+#include "../Common/KeyFile.h"
 
 #include "../FileManager/DialogSize.h"
 
@@ -80,6 +81,9 @@ namespace NCompressDialog
     int FormatIndex;
 
     UString Password;
+    // Spec is empty when the key file is disabled; the digest is calculated
+    // later by Apply() in the update callback.
+    CKeyFileState KeyFile;
     bool EncryptHeadersIsAllowed;
     bool EncryptHeaders;
 
@@ -175,6 +179,7 @@ private:
   
   NWindows::NControl::CEdit _password1Control;
   NWindows::NControl::CEdit _password2Control;
+  NWindows::NControl::CEdit _keyFileControl;
   NWindows::NControl::CComboBox _encryptionMethod;
 
   int _auto_MethodId;
@@ -185,6 +190,7 @@ private:
   UInt32 _auto_NumThreads;
 
   int _default_encryptionMethod_Index;
+  bool _syncReenterFromKeyFile;
 
   int m_PrevFormat;
   UString DirPrefix;
@@ -388,7 +394,7 @@ public:
     return CModalDialog::Create(SIZED_DIALOG(IDD_COMPRESS), wndParent);
   }
 
-  CCompressDialog() {}
+  CCompressDialog(): _syncReenterFromKeyFile(false) {}
 };
 
 

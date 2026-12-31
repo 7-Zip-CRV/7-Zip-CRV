@@ -429,6 +429,7 @@ struct CTmpProcessInfo: public CTempFileInfo
   UString FullPathFolderPrefix;
   bool UsePassword;
   UString Password;
+  UString KeyFileSpec;
 
   bool ReadOnly;
   
@@ -487,6 +488,7 @@ HRESULT CPanel::OpenAsArc(IInStream *inStream,
   RINOK(res)
  
   folderLink.Password = ffp.Password;
+  folderLink.KeyFileSpec = ffp.KeyFileSpec;
   folderLink.UsePassword = ffp.Encrypted;
 
   if (_folder)
@@ -612,7 +614,7 @@ HRESULT CPanel::OpenParentArchiveFolder()
       if (::MessageBoxW((HWND)*this, message, L"7-Zip", MB_YESNOCANCEL | MB_ICONQUESTION) == IDYES)
       {
         if (OnOpenItemChanged(folderLink.FileIndex, fs2us(folderLink.FilePath),
-            folderLinkPrev.UsePassword, folderLinkPrev.Password) != S_OK)
+            folderLinkPrev.UsePassword, folderLinkPrev.Password, folderLinkPrev.KeyFileSpec) != S_OK)
         {
           ::MessageBoxW((HWND)*this, MyFormatNew(IDS_CANNOT_UPDATE_FILE,
               fs2us(folderLink.FilePath)), L"7-Zip", MB_OK | MB_ICONSTOP);
@@ -1084,7 +1086,7 @@ HRESULT CThreadCopyFrom::ProcessVirt()
 }
       
 HRESULT CPanel::OnOpenItemChanged(UInt32 index, const wchar_t *fullFilePath,
-    bool usePassword, const UString &password)
+    bool usePassword, const UString &password, const UString &keyFileSpec)
 {
   if (!_folderOperations)
   {
@@ -1103,9 +1105,20 @@ HRESULT CPanel::OnOpenItemChanged(UInt32 index, const wchar_t *fullFilePath,
   t.UpdateCallbackSpec->Init();
   t.UpdateCallbackSpec->PasswordIsDefined = usePassword;
   t.UpdateCallbackSpec->Password = password;
+  t.UpdateCallbackSpec->KeyFileState.Spec = keyFileSpec;
+  t.UpdateCallbackSpec->KeyFileState.Limit100MiB = true;
 
 
   RINOK(t.Create(GetItemName(index), (HWND)*this))
+
+  if (t.Result == S_OK && !_parentFolders.IsEmpty())
+  {
+    CFolderLink &fl = _parentFolders.Back();
+    fl.UsePassword = t.UpdateCallbackSpec->PasswordIsDefined;
+    fl.Password = t.UpdateCallbackSpec->Password;
+    fl.KeyFileSpec = t.UpdateCallbackSpec->KeyFileState.Spec;
+  }
+
   return t.Result;
 }
 
@@ -1140,7 +1153,7 @@ LRESULT CPanel::OnOpenItemChanged(LPARAM lParam)
 
   CDisableNotify disableNotify(*this); // do we need it??
 
-  HRESULT result = OnOpenItemChanged(fileIndex, fs2us(tpi.FilePath), tpi.UsePassword, tpi.Password);
+  HRESULT result = OnOpenItemChanged(fileIndex, fs2us(tpi.FilePath), tpi.UsePassword, tpi.Password, tpi.KeyFileSpec);
   RefreshListCtrl(state);
   if (result != S_OK)
     return 0;
@@ -1613,11 +1626,13 @@ void CPanel::OpenItemInArchive(unsigned index, bool tryInternal, bool tryExterna
 
   bool usePassword = false;
   UString password;
+  UString keyFileSpec;
   if (!_parentFolders.IsEmpty())
   {
     const CFolderLink &fl = _parentFolders.Back();
     usePassword = fl.UsePassword;
     password = fl.Password;
+    keyFileSpec = fl.KeyFileSpec;
   }
 
   /*
@@ -1698,13 +1713,14 @@ void CPanel::OpenItemInArchive(unsigned index, bool tryInternal, bool tryExterna
   options.folder = fs2us(tempDirNorm);
   options.showErrorMessages = true;
 
-  const HRESULT result = CopyTo(options, indices, &messages, usePassword, password);
+  const HRESULT result = CopyTo(options, indices, &messages, usePassword, password, NULL, &keyFileSpec);
 
   if (!_parentFolders.IsEmpty())
   {
     CFolderLink &fl = _parentFolders.Back();
     fl.UsePassword = usePassword;
     fl.Password = password;
+    fl.KeyFileSpec = keyFileSpec;
   }
 
   if (!messages.IsEmpty())
@@ -1801,6 +1817,7 @@ void CPanel::OpenItemInArchive(unsigned index, bool tryInternal, bool tryExterna
   tpi->NeedDelete = true;
   tpi->UsePassword = usePassword;
   tpi->Password = password;
+  tpi->KeyFileSpec = keyFileSpec;
   tpi->ReadOnly = IsThereReadOnlyFolder();
   if (IsHashFolder())
     tpi->ReadOnly = true;

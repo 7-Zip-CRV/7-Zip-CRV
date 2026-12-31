@@ -257,6 +257,9 @@ HRESULT ExtractGUI(
       dialog.NtSecurity = options.NtOptions.NtSecurity;
       if (extractCallback->PasswordIsDefined)
         dialog.Password = extractCallback->Password;
+      #ifndef Z7_NO_CRYPTO
+      dialog.KeyFileSpec = extractCallback->KeyFileState.Spec;
+      #endif
       #endif
 
       if (dialog.Create(hwndParent) != IDOK)
@@ -274,6 +277,10 @@ HRESULT ExtractGUI(
       options.NtOptions.NtSecurity = dialog.NtSecurity;
       extractCallback->Password = dialog.Password;
       extractCallback->PasswordIsDefined = !dialog.Password.IsEmpty();
+      #ifndef Z7_NO_CRYPTO
+      extractCallback->KeyFileState.Spec = dialog.KeyFileSpec;
+      extractCallback->KeyFileState.DigestValid = false;
+      #endif
       #endif
     }
     #ifndef Z7_SFX

@@ -27,6 +27,9 @@
 #define IDE_COMPRESS_PASSWORD1           120
 #define IDE_COMPRESS_PASSWORD2           121
 #define IDC_COMPRESS_ENCRYPTION_METHOD   122
+#define IDE_COMPRESS_KEYFILE             123
+#define IDB_COMPRESS_KEYFILE             124
+#define IDX_COMPRESS_KEYFILE             125
 
 #define IDT_COMPRESS_ARCHIVE_FOLDER      130
 
@@ -43,6 +46,9 @@
 #define IDS_PASSWORD_NOT_MATCH          3804
 #define IDS_PASSWORD_USE_ASCII          3805
 #define IDS_PASSWORD_TOO_LONG           3806
+
+#define IDT_COMPRESS_KEYFILE            4020
+#define IDS_COMPRESS_KEYFILE_INVALID    4064
 
 #define IDT_COMPRESS_ARCHIVE            4001
 #define IDT_COMPRESS_UPDATE_MODE        4002

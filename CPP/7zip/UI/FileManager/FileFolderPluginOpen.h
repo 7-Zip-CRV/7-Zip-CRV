@@ -12,6 +12,7 @@ public:
   // out:
   bool Encrypted;
   UString Password;
+  UString KeyFileSpec;   // empty = file key is disabled
 
   NWindows::NDLL::CLibrary Library;
   CMyComPtr<IFolderFolder> Folder;

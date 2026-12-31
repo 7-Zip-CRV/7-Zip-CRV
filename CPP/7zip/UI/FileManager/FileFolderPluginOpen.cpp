@@ -380,6 +380,7 @@ HRESULT CFfpOpen::OpenFileFolderPlugin(IInStream *inStream,
     {
       Encrypted = t.OpenCallbackSpec->PasswordIsDefined;
       Password = t.OpenCallbackSpec->Password;
+      KeyFileSpec = t.OpenCallbackSpec->KeyFileState.Spec;
     }
 
     if (t.Result == S_OK)

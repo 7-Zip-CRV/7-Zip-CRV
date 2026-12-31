@@ -70,6 +70,7 @@ UI_COMMON_OBJS = \
   $O\DefaultName.obj \
   $O\Extract.obj \
   $O\ExtractingFilePath.obj \
+  $O\KeyFile.obj \
   $O\LoadCodecs.obj \
   $O\OpenArchive.obj \
   $O\PropIDUtils.obj \

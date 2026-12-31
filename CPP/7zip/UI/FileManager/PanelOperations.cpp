@@ -85,6 +85,8 @@ HRESULT CThreadFolderOperations::DoOperation(CPanel &panel, const UString &progr
     const CFolderLink &fl = panel._parentFolders.Back();
     UpdateCallbackSpec->PasswordIsDefined = fl.UsePassword;
     UpdateCallbackSpec->Password = fl.Password;
+    UpdateCallbackSpec->KeyFileState.Spec = fl.KeyFileSpec;
+    UpdateCallbackSpec->KeyFileState.Limit100MiB = true;
   }
 
   MainWindow = panel._mainWindow; // panel.GetParent()
@@ -92,6 +94,15 @@ HRESULT CThreadFolderOperations::DoOperation(CPanel &panel, const UString &progr
   MainAddTitle = progressTitle + L' ';
 
   RINOK(Create(progressTitle, MainWindow))
+
+  if (Result == S_OK && !panel._parentFolders.IsEmpty())
+  {
+    CFolderLink &fl = panel._parentFolders.Back();
+    fl.UsePassword = UpdateCallbackSpec->PasswordIsDefined;
+    fl.Password = UpdateCallbackSpec->Password;
+    fl.KeyFileSpec = UpdateCallbackSpec->KeyFileState.Spec;
+  }
+
   return Result;
 }
 

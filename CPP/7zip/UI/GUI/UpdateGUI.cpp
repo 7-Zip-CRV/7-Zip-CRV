@@ -440,6 +440,10 @@ static HRESULT ShowDialog(
   
   if (callback->PasswordIsDefined)
     di.Password = callback->Password;
+
+  #ifndef Z7_NO_CRYPTO
+  di.KeyFile = callback->KeyFileState;
+  #endif
     
   di.KeepName = !oneFile;
 
@@ -494,8 +498,12 @@ static HRESULT ShowDialog(
 
   const CArcInfoEx &archiverInfo = codecs->Formats[di.FormatIndex];
   callback->PasswordIsDefined = (!di.Password.IsEmpty());
-  if (callback->PasswordIsDefined)
-    callback->Password = di.Password;
+  // the password can be empty when the file key is used,
+  // so the member is assigned even for an empty password
+  callback->Password = di.Password;
+  #ifndef Z7_NO_CRYPTO
+  callback->KeyFileState = di.KeyFile;
+  #endif
 
   // we clear command line options, and fill options form Dialog
   options.MethodMode.Properties.Clear();

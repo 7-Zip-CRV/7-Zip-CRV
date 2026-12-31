@@ -133,8 +133,15 @@ BEGIN
   LTEXT     "Reenter password:", IDT_PASSWORD_REENTER, g4x2, yPsw + 46, g4xs2, 8
   EDITTEXT  IDE_COMPRESS_PASSWORD2, g4x2, yPsw + 58, g4xs2, 14, ES_PASSWORD | ES_AUTOHSCROLL
 
+  LTEXT     "Key file:", IDT_COMPRESS_KEYFILE, g4x2, yPsw + 46, g4xs2, 8
+  EDITTEXT  IDE_COMPRESS_KEYFILE, g4x2, yPsw + 58, g4xs2 - bxsDots - m, 14, ES_AUTOHSCROLL
+  PUSHBUTTON "...", IDB_COMPRESS_KEYFILE, g4x2 + g4xs2 - bxsDots, yPsw + 58, bxsDots, 14
+
   CONTROL   "Show Password", IDX_PASSWORD_SHOW, MY_CHECKBOX,
-            g4x2, yPsw + 79, g4xs2, 10
+            g4x2, yPsw + 79, 84, 10
+
+  CONTROL   "&Key file", IDX_COMPRESS_KEYFILE, MY_CHECKBOX,
+            g4x2 + 84, yPsw + 79, 84, 10
 
   LTEXT     "&Encryption method:", IDT_COMPRESS_ENCRYPTION_METHOD, g4x2, yPsw + 95, 70, 8
   COMBOBOX  IDC_COMPRESS_ENCRYPTION_METHOD, g4x2 + 70, yPsw + 93, g4xs2 - 70,  198, MY_COMBO
@@ -202,6 +209,7 @@ BEGIN
     IDS_PASSWORD_NOT_MATCH  "Passwords do not match"
     IDS_PASSWORD_USE_ASCII  "Use only English letters, numbers and special characters (!, #, $, ...) for password."
     IDS_PASSWORD_TOO_LONG   "Password is too long"
+    IDS_COMPRESS_KEYFILE_INVALID "Cannot read the key file. Check the file path."
 
     IDS_METHOD_ULTIMATEFAST "Ultimate-Fast"
     IDS_METHOD_ULTRAFAST    "Ultra-Fast"

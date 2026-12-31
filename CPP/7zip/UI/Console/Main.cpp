@@ -165,6 +165,8 @@ static const char * const kHelpString =
     "  -o{Directory} : set Output directory\n"
     #ifndef Z7_NO_CRYPTO
     "  -p{Password} : set Password\n"
+    "  -kf{Path} : set key file (Base64(SHA-256(file)) is prepended to password)\n"
+    "    -kf!{Path} : read the whole key file (default: first 100 MiB)\n"
     #endif
     "  -r[-|0] : Recurse subdirectories for name search\n"
     "  -sa{a|e|s} : set Archive name mode\n"
@@ -1361,6 +1363,8 @@ int Main2(
       #ifndef Z7_NO_CRYPTO
       ecs->PasswordIsDefined = options.PasswordEnabled;
       ecs->Password = options.Password;
+      ecs->KeyFileState.Spec = options.KeyFileSpec;
+      ecs->KeyFileState.Limit100MiB = options.KeyFileLimit100MiB;
       #endif
 
       ecs->Init(g_StdStream, g_ErrStream, percentsStream, options.DisablePercents);
@@ -1545,6 +1549,8 @@ int Main2(
           #ifndef Z7_NO_CRYPTO
           options.PasswordEnabled,
           options.Password,
+          options.KeyFileSpec,
+          options.KeyFileLimit100MiB,
           #endif
           &options.Properties,
           numErrors, numWarnings);
@@ -1579,6 +1585,8 @@ int Main2(
         (options.PasswordEnabled && !options.Password.IsEmpty());
     openCallback.PasswordIsDefined = passwordIsDefined;
     openCallback.Password = options.Password;
+    openCallback.KeyFileState.Spec = options.KeyFileSpec;
+    openCallback.KeyFileState.Limit100MiB = options.KeyFileLimit100MiB;
     #endif
 
     CUpdateCallbackConsole callback;
@@ -1592,6 +1600,8 @@ int Main2(
     callback.PasswordIsDefined = passwordIsDefined;
     callback.AskPassword = (options.PasswordEnabled && options.Password.IsEmpty());
     callback.Password = options.Password;
+    callback.KeyFileState.Spec = options.KeyFileSpec;
+    callback.KeyFileState.Limit100MiB = options.KeyFileLimit100MiB;
     #endif
 
     callback.StdOutMode = uo.StdOutMode;

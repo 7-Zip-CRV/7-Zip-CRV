@@ -178,6 +178,7 @@ struct CFolderLink: public CTempFileInfo
                   //    VirtFileSystem was used
                   //    archive was fully extracted to memory.
   bool UsePassword;
+  UString KeyFileSpec;   // empty = file key is disabled
   NWindows::NDLL::CLibrary Library;
   CMyComPtr<IFolderFolder> ParentFolder; // can be NULL, if parent is FS folder (in _parentFolders[0])
   UString ParentFolderPath; // including tail slash (doesn't include paths parts of parent in next level)
@@ -895,7 +896,8 @@ public:
   void OpenItemInArchive(unsigned index, bool tryInternal, bool tryExternal,
       bool editMode, bool useEditor, const wchar_t *type = NULL);
   
-  HRESULT OnOpenItemChanged(UInt32 index, const wchar_t *fullFilePath, bool usePassword, const UString &password);
+  HRESULT OnOpenItemChanged(UInt32 index, const wchar_t *fullFilePath, bool usePassword, const UString &password,
+      const UString &keyFileSpec);
   LRESULT OnOpenItemChanged(LPARAM lParam);
 
   bool IsVirus_Message(const UString &name);
@@ -937,7 +939,8 @@ public:
       const CRecordVector<UInt32> &indices,
       UStringVector *messages,
       bool &usePassword, UString &password,
-      const UStringVector *filePaths = NULL);
+      const UStringVector *filePaths = NULL,
+      UString *keyFileSpec = NULL);
 
   HRESULT CopyTo(CCopyToOptions &options,
       const CRecordVector<UInt32> &indices,
@@ -945,13 +948,18 @@ public:
   {
     bool usePassword = false;
     UString password;
+    UString keyFileSpec;
     if (!_parentFolders.IsEmpty())
     {
       const CFolderLink &fl = _parentFolders.Back();
       usePassword = fl.UsePassword;
       password = fl.Password;
+      keyFileSpec = fl.KeyFileSpec;
     }
-    return CopyTo(options, indices, messages, usePassword, password);
+    const HRESULT res = CopyTo(options, indices, messages, usePassword, password, NULL, &keyFileSpec);
+    if (res == S_OK && !_parentFolders.IsEmpty())
+      _parentFolders.Back().KeyFileSpec = keyFileSpec;
+    return res;
   }
 
   HRESULT CopyFsItems(CCopyToOptions &options,

@@ -65,7 +65,9 @@ HRESULT COpenArchiveCallback::Open_CryptoGetTextPassword(BSTR *password)
 {
   // COM_TRY_BEGIN
   PasswordWasAsked = true;
-  if (!PasswordIsDefined)
+  // a key file makes the password optional, so skip the dialog when no
+  // password is defined yet.
+  if (!PasswordIsDefined && KeyFileState.Spec.IsEmpty())
   {
     CPasswordDialog dialog;
     bool showPassword = NExtract::Read_ShowPassword();
@@ -79,6 +81,12 @@ HRESULT COpenArchiveCallback::Open_CryptoGetTextPassword(BSTR *password)
     PasswordIsDefined = true;
     if (dialog.ShowPassword != showPassword)
       NExtract::Save_ShowPassword(dialog.ShowPassword);
+    KeyFileState = dialog.KeyFile;
+  }
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = true;
+    return KeyFileState.ApplyBstr(Password, defined, password);
   }
   return StringToBstr(Password, password);
   // COM_TRY_END

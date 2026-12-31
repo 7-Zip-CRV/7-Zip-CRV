@@ -166,7 +166,11 @@ HRESULT CUpdateCallbackGUI::CryptoGetTextPassword2(Int32 *passwordIsDefined, BST
   *password = NULL;
   if (passwordIsDefined)
     *passwordIsDefined = BoolToInt(PasswordIsDefined);
-  if (!PasswordIsDefined)
+  if (!PasswordIsDefined
+      #ifndef Z7_NO_CRYPTO
+      && KeyFileState.Spec.IsEmpty()
+      #endif
+      )
   {
     if (AskPassword)
     {
@@ -175,6 +179,16 @@ HRESULT CUpdateCallbackGUI::CryptoGetTextPassword2(Int32 *passwordIsDefined, BST
   }
   if (passwordIsDefined)
     *passwordIsDefined = BoolToInt(PasswordIsDefined);
+  #ifndef Z7_NO_CRYPTO
+  if (!KeyFileState.Spec.IsEmpty())
+  {
+    bool defined = PasswordIsDefined;
+    RINOK(KeyFileState.ApplyBstr(Password, defined, password))
+    if (passwordIsDefined)
+      *passwordIsDefined = BoolToInt(defined);
+    return S_OK;
+  }
+  #endif
   return StringToBstr(Password, password);
 }
 
